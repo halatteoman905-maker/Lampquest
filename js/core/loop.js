@@ -43,6 +43,10 @@ export class Loop {
       this.time += this.step;
     }
     if (n === 8) this.acc = 0;
+    this.lastTicks = n;
     this.renderFn(this.acc / this.step, dt);
+    const cpu = performance.now() - now;
+    this.cpuMs = (this.cpuMs || cpu) + (cpu - (this.cpuMs || cpu)) * 0.1;
   }
+  resetClock() { this.last = performance.now(); this.acc = 0; }
 }

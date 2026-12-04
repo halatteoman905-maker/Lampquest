@@ -1,7 +1,7 @@
 // Heads-up display: Wick portrait (tap for a hint), embers, oil, brass bits, tonics, objective,
 // dungeon keys, boss bar, lock-on marker, crosshair, subtitles, toasts, name cards, timers.
 import * as THREE from 'three';
-import { emberSVG } from './icons.js';
+import { emberSVG, ICONS } from './icons.js';
 
 const _v = new THREE.Vector3();
 
@@ -28,10 +28,12 @@ export class HUD {
       <div class="crosshair hidden" id="cross"></div>
       <div class="lockmark hidden" id="lockmark"></div>
       <div class="subtitle hidden" id="subtitle"></div>
+      <div class="prompt hidden" id="prompt"></div>
+      <div class="saveicon hidden" id="saveicon">${ICONS.lantern}<span>Saved</span></div>
       <div id="toasts"></div>`;
     root.appendChild(el);
     const $ = (id) => el.querySelector('#' + id);
-    this.$ = { embers: $('embers'), oil: $('oilFill'), bits: $('bits'), tonics: $('tonics'), obj: $('objective'), keys: $('keys'), timer: $('timer'), radar: $('radar'), boss: $('bossbar'), bossName: $('bossName'), bossFill: $('bossFill'), cross: $('cross'), lock: $('lockmark'), sub: $('subtitle'), toasts: $('toasts'), wick: $('wickP'), star: $('starHud') };
+    this.$ = { embers: $('embers'), oil: $('oilFill'), bits: $('bits'), tonics: $('tonics'), obj: $('objective'), keys: $('keys'), timer: $('timer'), radar: $('radar'), boss: $('bossbar'), bossName: $('bossName'), bossFill: $('bossFill'), cross: $('cross'), lock: $('lockmark'), sub: $('subtitle'), toasts: $('toasts'), wick: $('wickP'), star: $('starHud'), prompt: $('prompt'), save: $('saveicon') };
     this.wickCtx = this.$.wick.querySelector('canvas').getContext('2d');
     this.$.wick.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); game.audio && game.audio.unlock(); game.askWick && game.askWick(); });
     this.$.tonics.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); game.combat && game.canControl() && game.combat.drinkTonic(); });
@@ -58,7 +60,7 @@ export class HUD {
     this.set('oil', oilPct + ':' + st.oilMax, () => { this.$.oil.style.width = oilPct + '%'; this.$.oil.classList.toggle('low', oilPct < 20); this.$.oil.parentElement.style.width = (110 + st.oilMax * 0.4) + 'px'; });
     this.set('oilvis', !!st.items.lantern, (v) => this.$.oil.parentElement.parentElement.classList.toggle('hidden', !v));
     this.set('bits', st.bits, (v) => { this.$.bits.textContent = v; });
-    this.set('tonics', st.tonics.map((t) => (t ? 1 : 0)).join(''), () => { this.$.tonics.innerHTML = st.tonics.map((t) => `<div class="tonic ${t ? 'full' : ''}">${t ? '' : ''}</div>`).join(''); });
+    this.set('tonics', st.tonics.map((t) => (t ? 1 : 0)).join(''), () => { this.$.tonics.innerHTML = st.tonics.map((t) => `<div class="tonic ${t ? 'full' : ''}">${ICONS.tonic}</div>`).join(''); });
     this.set('stars', st.starmotes.length, (v) => { this.$.star.innerHTML = v ? `<span class="ico">✦</span> ${v}/12` : ''; });
     // objective
     const obj = g.quests ? g.quests.objective() : '';
@@ -68,7 +70,7 @@ export class HUD {
     const keyStr = dz ? `${dz}|${st.keys[dz] || 0}|${st.seals[dz] ? 1 : 0}|${st.charts[dz] ? 1 : 0}` : '';
     this.set('keys', keyStr, () => {
       this.$.keys.classList.toggle('hidden', !dz);
-      if (dz) this.$.keys.innerHTML = `🗝 Rust keys: <b>${st.keys[dz] || 0}</b>${st.seals[dz] ? '<br>⚜ Warden Seal' : ''}${st.charts[dz] ? '<br>🗺 Survey Chart' : ''}`;
+      if (dz) this.$.keys.innerHTML = `<div class="krow">${ICONS.key}<b>${st.keys[dz] || 0}</b></div>${st.seals[dz] && !st.flags[dz + '_sealUsed'] ? `<div class="krow">${ICONS.seal}Seal</div>` : ''}${st.charts[dz] ? `<div class="krow">${ICONS.chart}Chart</div>` : ''}`;
     });
     // boss
     const boss = g.boss;
@@ -132,6 +134,19 @@ export class HUD {
     this.$.sub.innerHTML = (who ? `<span class="who">${who}</span>` : '') + text;
     this.$.sub.classList.remove('hidden');
     this.subT = dur;
+  }
+
+  setPrompt(label) {
+    const inp = this.game.input, dev = inp.device;
+    if (!label || dev === 'touch') { this.$.prompt.classList.add('hidden'); this.promptLabel = null; return; }
+    const key = dev === 'gamepad' ? (inp.padType === 'ps' ? '\u25b3' : 'Y') : 'E';
+    this.$.prompt.innerHTML = `<span class="key">${key}</span>${label}`;
+    this.$.prompt.classList.remove('hidden');
+  }
+
+  saveIcon() {
+    const el = this.$.save; el.classList.remove('hidden'); clearTimeout(this._saveT);
+    this._saveT = setTimeout(() => el.classList.add('hidden'), 1800);
   }
 
   toast(text, dur = 2.6) {

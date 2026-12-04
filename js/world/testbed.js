@@ -55,6 +55,12 @@ export function buildTestbed(area) {
       area.addEntity(new Glowmoss(area.game, area, { x: -6, y: 0, z: 6 }));
     });
   }
-  area.spawns = { start: { x: 0, y: 0, z: 6, yaw: Math.PI } };
+  import('./hush.js').then(({ HushZone }) => {
+    if (area.game.area !== area) return;
+    area.addEntity(new HushZone(area.game, area, { x: 12, z: -12, r: 4 }));
+    area.addEntity(new HushZone(area.game, area, { x: -8, z: -18, hx: 4, hz: 1.2, deep: true }));
+  });
+  area.spawns = { start: { x: 0, y: 0, z: 6, yaw: Math.PI }, hush: { x: 12, y: 0, z: -5, yaw: Math.PI } };
+  area.titleCam = { x: 0, y: 0, z: 0, r: 16, h: 6, sweep: 0.8 };
   area.outdoor = true;
 }

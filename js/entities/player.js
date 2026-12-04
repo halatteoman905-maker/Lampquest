@@ -48,6 +48,8 @@ export class Player {
     if (!this.blob) { this.blob = blobShadow(M.shadowBlob, 1.0); game.scene.add(this.blob); }
   }
 
+  setCoat() { const vis = this.rig.root.visible; this.buildModel(); this.rig.root.visible = vis; }
+
   place(x, y, z, yaw = this.yaw) {
     this.pos.set(x, y, z); this.prev.copy(this.pos); this.vel.set(0, 0, 0);
     this.yaw = this.prevYaw = yaw;
@@ -218,6 +220,15 @@ export class Player {
       if (hitWall && this.state === 'move' && !this.carry && hitWall.top > p.y + 0.3 && hitWall.top <= p.y + 1.05 && this.vel.y < 6) this.tryMantle(hitWall);
     } else if (hitWall && this.state === 'move' && this.game.input.pressed('jump') && hitWall.top > p.y + STEP && hitWall.top <= p.y + 1.05) {
       this.tryMantle(hitWall);
+    }
+    // footsteps
+    if (this.grounded) {
+      const hs = Math.hypot(this.vel.x, this.vel.z);
+      if (hs > 0.6) {
+        this.footT += hs * dt;
+        const stride = this.sneaking ? 1.0 : hs > 4 ? 1.55 : 1.15;
+        if (this.footT > stride) { this.footT = 0; if (this.game.footstep) this.game.footstep(this); }
+      } else this.footT = 0.7;
     }
     // steep slope sliding on terrain
     if (this.grounded && !g.c && world.heightfield) {

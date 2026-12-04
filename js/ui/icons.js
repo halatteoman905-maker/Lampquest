@@ -11,6 +11,17 @@ export const ICONS = {
   lock: S('<circle cx="24" cy="24" r="12"/><path d="M24 6 v8 M24 34 v8 M6 24 h8 M34 24 h8"/><circle cx="24" cy="24" r="2.5" fill="currentColor"/>'),
   pause: S('<path d="M18 14 v20 M30 14 v20" stroke-width="5"/>'),
   context: S('<path d="M12 30 l12 -16 l12 16 z"/>'),
+  key: S('<circle cx="15" cy="24" r="7"/><path d="M22 24 h18 M34 24 v6 M39 24 v5"/>'),
+  seal: S('<path d="M24 6 l5 6 h7 v7 l5 5 l-5 5 v7 h-7 l-5 5 l-5 -5 h-7 v-7 l-5 -5 l5 -5 v-7 h7 z"/><path d="M18 24 l4 4 l8 -8"/>'),
+  chart: S('<path d="M8 12 l10 -4 l12 4 l10 -4 v28 l-10 4 l-12 -4 l-10 4 z"/><path d="M18 8 v28 M30 12 v28"/><path d="M21 22 l6 -2" stroke-dasharray="2 3"/>'),
+  tonic: S('<path d="M20 6 h8 v8 l6 8 v16 a4 4 0 0 1 -4 4 h-12 a4 4 0 0 1 -4 -4 v-16 l6 -8 z"/><path d="M15 28 h18"/>'),
+  flask: S('<path d="M16 10 h16 M18 10 v8 l-8 16 a4 4 0 0 0 4 6 h20 a4 4 0 0 0 4 -6 l-8 -16 v-8"/><path d="M13 30 h22"/>'),
+  radar: S('<path d="M18 40 h12 M24 40 v-10"/><path d="M18 8 v14 a6 6 0 0 0 12 0 v-14"/><path d="M8 14 a18 18 0 0 0 0 16 M40 14 a18 18 0 0 1 0 16"/>'),
+  coat: S('<path d="M16 8 l-8 6 l3 26 h8 l5 -18 l5 18 h8 l3 -26 l-8 -6 l-8 8 z"/>'),
+  star: S('<path d="M24 6 l5 12 l13 1 l-10 8 l3 13 l-11 -7 l-11 7 l3 -13 l-10 -8 l13 -1 z"/>'),
+  shard: S('<path d="M24 4 l10 18 l-10 22 l-10 -22 z"/><path d="M14 22 h20"/>'),
+  bits: S('<circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="6"/>'),
+  map: S('<path d="M8 12 l10 -4 l12 4 l10 -4 v28 l-10 4 l-12 -4 l-10 4 z"/><path d="M18 8 v28 M30 12 v28"/>'),
 };
 export function emberSVG(fill /* 0..1 */) {
   const id = 'eg' + Math.round(fill * 100) + Math.floor(Math.random() * 1e6);

@@ -153,7 +153,7 @@ export function hushMaterial({ deep = false } = {}) {
   return new THREE.ShaderMaterial({
     uniforms: {
       noiseTex: { value: textures.noise }, time: shared.time, lightPos: shared.lightPos, lightRadius: shared.lightRadius,
-      color: { value: new THREE.Color(deep ? 0x1a1030 : 0x2c2050) }, edge: { value: new THREE.Color(deep ? 0x6a4aa0 : 0x7a60c0) },
+      color: { value: new THREE.Color(deep ? 0x24183e : 0x34265a) }, edge: { value: new THREE.Color(deep ? 0x7a5ab8 : 0x8a70d0) },
       opacity: { value: deep ? 0.92 : 0.72 }, deep: { value: deep ? 1 : 0 }, fade: { value: 1 },
     },
     vertexShader: `varying vec2 vUv; varying vec3 vWorld; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position,1.0); vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
@@ -172,8 +172,10 @@ export function hushMaterial({ deep = false } = {}) {
         }
         a *= fade;
         vec3 c = mix(color, edge, smoothstep(0.55, 0.85, n));
+        c += edge * 0.35 * smoothstep(0.75, 0.95, n) * (0.6 + 0.4 * sin(time * 2.0 + vWorld.x));
         if (a < 0.01) discard;
         gl_FragColor = vec4(c, a);
+        #include <colorspace_fragment>
       }`,
     transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
   });
