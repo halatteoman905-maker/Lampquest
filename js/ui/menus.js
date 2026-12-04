@@ -7,7 +7,8 @@ import { encodeSave, decodeSave, SLOT_COUNT } from '../core/save.js';
 import { formatTime } from '../core/math.js';
 import { drawMap } from './map.js';
 
-const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+// parsed in the live document (not a <template>), so canvases inside get fonts at once
+const h = (html) => { const t = document.createElement('div'); t.innerHTML = html.trim(); return t.firstElementChild; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export class Menus {
@@ -363,9 +364,11 @@ class PauseScreen {
 
   tab_map(b) {
     const g = this.game;
-    const wrap = h('<div class="map-wrap"><canvas width="640" height="460"></canvas><div class="map-legend"></div></div>');
+    const wrap = h('<div class="map-wrap"><div class="map-legend"></div></div>');
+    // the canvas must belong to the live document: one parsed inside a <template> has no font source
+    const cv = document.createElement('canvas'); cv.width = 640; cv.height = 460;
+    wrap.insertBefore(cv, wrap.firstChild);
     b.appendChild(wrap);
-    const cv = wrap.querySelector('canvas');
     const legend = drawMap(g, cv);
     wrap.querySelector('.map-legend').innerHTML = legend;
   }

@@ -20,8 +20,18 @@
   rotate-your-iPad card, context-lost autosave + resume, visibility pause, gyro aiming option,
   PWA manifest, generated icons, service worker (offline precache + update notice), debug panel.
 
+- **M4 World**: Ember Steps intro cutscene (Maud hushed, Wick joins) and tutorial path (lamp, jump,
+  mantle, ladder, Hush patch, oil, combat arena, braziers, sneak, Starmote); Kettlebrook hub (six NPCs
+  with per-chapter dialogue and choices, Bram's shop with tonic refills / oil / flask upgrade / coat dyes,
+  Tobin's lamp race for an Ember Shard, bakery chimney and well Starmotes, observatory night Starmote,
+  Saffron the cat side quest hook); Brackenmoor (300 m heightfield with fields / fen / cinderscar,
+  roads, five lamp posts with fast travel, four camps with chests, watchtower, windmill, fen island,
+  basalt mesa, grotto mouth behind burnable thorns, Deep Hush passes with recede cutscenes, night
+  spawns); instanced foliage; parchment maps for every outdoor area; quest log objectives and Wick hints.
+
 ## Next
-- M4 Ember Steps intro + tutorial, Kettlebrook, Brackenmoor, NPCs, dialogue, shop, lamp posts, quests.
+- M5 Old Glassworks dungeon: room DSL, Focus Lens beam puzzles, rust keys, Warden Seal, Survey Chart,
+  Hush Wraith mini-boss, Old Bellows boss, Kiln Lamp ending.
 
 ## Known issues
 - Headless SwiftShader renders at ~2-3 fps: use `game.step(n)` for deterministic simulation tests.

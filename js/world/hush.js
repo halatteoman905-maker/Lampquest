@@ -71,7 +71,7 @@ export class HushZone {
     const lx = Math.abs(this.c * dx - this.s * dz) - this.hx, lz = Math.abs(this.s * dx + this.c * dz) - this.hz;
     return Math.hypot(Math.max(0, lx), Math.max(0, lz));
   }
-  scale() { return (!this.deep && this.game.daynight.isNight() && this.area.outdoor) ? 1.2 : 1; }
+  scale() { return ((!this.deep && !this.def.fixed && this.game.daynight.isNight() && this.area.outdoor) ? 1.2 : 1) * (this.grow ?? 1); }
   setVisible(v) { this.mesh.visible = v; this.active = v; }
   clear(instant = false) {
     if (!this.deep) { this.active = false; this.mesh.visible = false; return; }

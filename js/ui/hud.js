@@ -29,11 +29,12 @@ export class HUD {
       <div class="lockmark hidden" id="lockmark"></div>
       <div class="subtitle hidden" id="subtitle"></div>
       <div class="prompt hidden" id="prompt"></div>
+      <div class="tip hidden" id="tip"></div>
       <div class="saveicon hidden" id="saveicon">${ICONS.lantern}<span>Saved</span></div>
       <div id="toasts"></div>`;
     root.appendChild(el);
     const $ = (id) => el.querySelector('#' + id);
-    this.$ = { embers: $('embers'), oil: $('oilFill'), bits: $('bits'), tonics: $('tonics'), obj: $('objective'), keys: $('keys'), timer: $('timer'), radar: $('radar'), boss: $('bossbar'), bossName: $('bossName'), bossFill: $('bossFill'), cross: $('cross'), lock: $('lockmark'), sub: $('subtitle'), toasts: $('toasts'), wick: $('wickP'), star: $('starHud'), prompt: $('prompt'), save: $('saveicon') };
+    this.$ = { embers: $('embers'), oil: $('oilFill'), bits: $('bits'), tonics: $('tonics'), obj: $('objective'), keys: $('keys'), timer: $('timer'), radar: $('radar'), boss: $('bossbar'), bossName: $('bossName'), bossFill: $('bossFill'), cross: $('cross'), lock: $('lockmark'), sub: $('subtitle'), toasts: $('toasts'), wick: $('wickP'), star: $('starHud'), prompt: $('prompt'), save: $('saveicon'), tip: $('tip') };
     this.wickCtx = this.$.wick.querySelector('canvas').getContext('2d');
     this.$.wick.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); game.audio && game.audio.unlock(); game.askWick && game.askWick(); });
     this.$.tonics.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); game.combat && game.canControl() && game.combat.drinkTonic(); });
@@ -142,6 +143,11 @@ export class HUD {
     const key = dev === 'gamepad' ? (inp.padType === 'ps' ? '\u25b3' : 'Y') : 'E';
     this.$.prompt.innerHTML = `<span class="key">${key}</span>${label}`;
     this.$.prompt.classList.remove('hidden');
+  }
+
+  tip(text, dur = 7) {
+    const el = this.$.tip; el.textContent = text; el.classList.remove('hidden');
+    clearTimeout(this._tipT); this._tipT = setTimeout(() => el.classList.add('hidden'), dur * 1000);
   }
 
   saveIcon() {

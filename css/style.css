@@ -216,7 +216,7 @@ button { font-family: inherit; }
 .debug-panel { position: fixed; right: calc(var(--sar) + 80px); top: calc(var(--sat) + 10px); z-index: 81; background: rgba(10,10,20,.92); color: #dfe; padding: 10px; border-radius: 10px; max-height: 80vh; overflow-y: auto; width: 300px; font: 12px monospace; pointer-events: auto; touch-action: pan-y; }
 .debug-panel button { margin: 2px; padding: 6px 8px; font: 12px monospace; border-radius: 6px; border: 1px solid #567; background: #234; color: #dfe; min-height: 34px; }
 .debug-panel h4 { margin: 8px 0 4px; color: #ffd27a; }
-.debug-toggle { position: fixed; right: calc(var(--sar) + 80px); top: calc(var(--sat) + 14px); z-index: 82; pointer-events: auto; font: 12px monospace; background: #234; color: #dfe; border: 1px solid #567; border-radius: 8px; padding: 8px 10px; }
+.debug-toggle { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--sab) + 6px); z-index: 82; pointer-events: auto; font: 12px monospace; background: #234; color: #dfe; border: 1px solid #567; border-radius: 8px; padding: 8px 10px; }
 .colorblind .cb-shape { display: inline; }
 .cb-shape { display: none; }
 .title-tap { font-family: var(--serif); font-size: calc(22px * var(--text-scale)); color: #f6e2b0; text-shadow: 0 2px 6px #000; animation: glowt 1.6s ease-in-out infinite alternate; padding: 20px 40px; }
@@ -231,3 +231,15 @@ body.dev-touch .focus { outline: none !important; }
 .keys .krow { display: flex; align-items: center; gap: 6px; }
 .keys .krow svg { width: 22px; height: 22px; color: #ffd27a; }
 #ui > .menu-screen, #ui > .modal, #ui > #dialogue, #ui > .itemcard-screen { pointer-events: auto; }
+.letterbox { position: fixed; inset: 0; z-index: 12; pointer-events: none; }
+.letterbox .lb { position: absolute; left: 0; right: 0; height: 9vh; background: #000; transition: transform .5s; }
+.letterbox .top { top: 0; } .letterbox .bot { bottom: 0; }
+.letterbox .skip-cut { position: absolute; right: calc(var(--sar) + 16px); top: calc(var(--sat) + 1.5vh); pointer-events: auto; color: #f3e6c8; border-color: rgba(243,230,200,.5); background: rgba(0,0,0,.35); min-height: 44px; padding: 8px 16px; font-size: 15px; }
+.dlg-catch { z-index: 14; pointer-events: auto; }
+#dialogue .txt { min-height: 54px; }
+#dialogue .choices .btn { min-height: 48px; }
+#dialogue .who.hidden { display: none; }
+.tip { position: absolute; left: 50%; top: calc(var(--sat) + 58px); transform: translateX(-50%); max-width: min(620px, 60vw); background: rgba(246,235,208,.94); color: var(--ink); border: 2px solid #8e6a22; border-radius: 14px; padding: 10px 16px; font-size: calc(16px * var(--text-scale)); line-height: 1.35; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,.4); animation: pop .3s; }
+
+.in-cut #hud { opacity: 0; transition: opacity .3s; }
+#hud { transition: opacity .3s; }

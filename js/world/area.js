@@ -87,7 +87,8 @@ export class Area {
     for (const e of this.entities) if (e.dispose) e.dispose();
     this.entities.length = 0;
     this.group.traverse((o) => {
-      if (o.geometry) o.geometry.dispose();
+      if (o.isInstancedMesh) o.dispose();
+      if (o.geometry && !o.userData.keepGeometry) o.geometry.dispose();
       if (o.material && !o.material.userData.shared) {
         const ms = Array.isArray(o.material) ? o.material : [o.material];
         for (const m of ms) { if (m === M.toon || m === M.glow || m === M.glowAdd || m === M.shadowBlob) continue; if (m.map && m.map.userData && m.map.userData.owned) m.map.dispose(); m.dispose(); }

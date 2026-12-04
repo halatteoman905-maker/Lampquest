@@ -17,12 +17,20 @@ import { DayNight } from './world/daynight.js';
 import { hushAmount } from './world/hush.js';
 import { AREAS, TITLE_AREAS } from './world/areas/registry.js';
 import { Player } from './entities/player.js';
+import { Cat } from './entities/props.js';
 import { Combat } from './gameplay/combat.js';
 import { Lantern } from './gameplay/lantern.js';
 import { HUD } from './ui/hud.js';
 import { Menus, rotateCard, lostCard } from './ui/menus.js';
 import { themeFor } from './data/music.js';
-import { AREA_NAMES, FLASK_LEVELS, COATS } from './data/items.js';
+import { AREA_NAMES, FLASK_LEVELS, COATS, ITEMS, STARMOTES } from './data/items.js';
+import { POSTS } from './data/world.js';
+import { TIPS, names as controlNames } from './data/tips.js';
+import { talk } from './data/npcs.js';
+import { Dialogue } from './ui/dialogue.js';
+import { CutsceneRunner } from './gameplay/cutscene.js';
+import { Quests } from './gameplay/quests.js';
+import { itemCard, openShop } from './ui/itemcard.js';
 import { clamp, damp } from './core/math.js';
 
 export const VERSION = '1.0.0';
@@ -155,6 +163,9 @@ export class Game {
     this.uiRoot = root;
     this.hud = new HUD(this, root);
     this.menus = new Menus(this, root);
+    this.dialogue = new Dialogue(this, root);
+    this.cutsceneRunner = new CutsceneRunner(this);
+    this.quests = new Quests(this);
     this.ui = { toast: (t) => this.hud.toast(t) };
     this.fadeEl = document.createElement('div'); this.fadeEl.id = 'fade'; document.body.appendChild(this.fadeEl);
     this.rotateEl = rotateCard(document.body);
@@ -183,6 +194,7 @@ export class Game {
 
   // ------------------------------------------------------------------ title / new / continue
   async showTitle() {
+    if (this.cutsceneRunner && this.cutsceneRunner.running) this.cutsceneRunner.abort();
     this.titleMode = true; this.slot = null; this.paused = false; this.cutscene = null; this.boss = null; this.timer = null; this.musicOverride = null;
     this.state = newState();
     this.state.time = 0.77; // dusk behind the title
@@ -257,7 +269,7 @@ export class Game {
       [12, st.starmotes.length], [4, st.shards.length],
       [2, st.flaskLevel], [1, st.tonicSlots > 2 ? 1 : 0], [1, st.items.radar ? 1 : 0],
       [Object.keys(COATS).length - 1, st.coats.length - 1],
-      [5, st.litPosts.length],
+      [POSTS.length, st.litPosts.length],
     ];
     let tot = 0, got = 0;
     for (const [n, v] of parts) { tot += n; got += Math.min(n, v); }
@@ -293,6 +305,7 @@ export class Game {
   // Fade out, swap areas, autosave, fade in.
   async go(id, spawnId = 'start', opts = {}) {
     if (this.transitioning) return;
+    if (!AREAS[id]) { console.error('missing area', id); return; }
     this.transitioning = true;
     this.input.releaseAll(); if (this.touch) this.touch.releaseAll();
     await this.fade(true, opts.fadeMs || 350);
@@ -307,7 +320,7 @@ export class Game {
     if (this.area) { this.emit('areaUnload', this.area); this.area.dispose(); this.area = null; }
     this.world.clear();
     this.fx.clear();
-    this.boss = null; this.timer = null; this.musicOverride = null;
+    this.boss = null; this.timer = null; this.race = null; this.musicOverride = null;
     this.combat.setLock && this.combat.setLock(null);
     const build = await AREAS[id]();
     const area = new Area(this, id, {});
@@ -326,6 +339,7 @@ export class Game {
       if (firstVisit && this.hud && area.title !== false) this.areaCard = { title: AREA_NAMES[key] || area.name || id, sub: area.subtitle || '' };
     }
     const sp = area.spawns[spawnId] || area.spawns.start || Object.values(area.spawns)[0] || { x: 0, y: 0, z: 0, yaw: 0 };
+    if (!opts.title && st.flags.catCarry && area.outdoor) area.addEntity(new Cat(this, area, { mode: 'follow', x: sp.x - Math.sin(sp.yaw || 0), y: sp.y, z: sp.z - Math.cos(sp.yaw || 0) }));
     this.player.place(sp.x, sp.y, sp.z, sp.yaw || 0);
     this.player.rig.root.visible = true;
     this.camRig.mode = 'follow';
@@ -337,8 +351,20 @@ export class Game {
     await this.compile();
     this.loading = false;
     this.emit('areaLoaded', area);
-    if (area.onEnter) area.onEnter(spawnId);
+    if (area.onEnter && !opts.title) area.onEnter(spawnId);
     if (this.areaCard && !this.cutscene) { this.hud.nameCard(this.areaCard.title, this.areaCard.sub, 'area'); this.areaCard = null; this.audio.music.stinger('discover'); }
+  }
+
+  // Small per-frame UI state that depends on game state (lens buttons, cutscene chrome).
+  syncChrome() {
+    const it = this.state.items;
+    const kinds = ['focus', 'bloom'].filter((k) => it[k]);
+    const sel = kinds.includes(this.state.equipped) ? this.state.equipped : (kinds[0] || null);
+    const key = (this.titleMode ? 't' : '') + sel + kinds.length + (this.cutscene ? 'c' : '');
+    if (key === this._chromeKey) return;
+    this._chromeKey = key;
+    if (this.touch) this.touch.setLens(sel, kinds.length > 1);
+    document.body.classList.toggle('in-cut', !!this.cutscene);
   }
 
   async compile() {
@@ -388,6 +414,70 @@ export class Game {
     this.hud.subtitle('Wick', text, 6);
     this.audio.sfx('wickHint');
     this.player.wickMood = Math.min(1, this.player.wickMood + 0.2);
+  }
+
+  // ------------------------------------------------------------------ people & rewards
+  async talkTo(id, npc) {
+    if (this.talking) return;
+    const r = talk(id, this);
+    if (!r.lines || !r.lines.length) return;
+    this.talking = true;
+    if (npc) { npc.talking = true; npc.faceToward(this.player.pos.x, this.player.pos.z); this.player.yaw = Math.atan2(npc.pos.x - this.player.pos.x, npc.pos.z - this.player.pos.z); }
+    this.camRig.snapBehind && this.camRig.recenterSoft && this.camRig.recenterSoft();
+    await this.dialogue.run(r.lines);
+    if (npc) npc.talking = false;
+    this.talking = false;
+    if (r.after) await r.after();
+  }
+  itemCard(o) { return itemCard(this, o); }
+  tip(key, force) {
+    const f = this.state.flags;
+    if (!TIPS[key] || (f['tip_' + key] && !force)) return;
+    f['tip_' + key] = true;
+    this.hud.tip(TIPS[key](controlNames(this)));
+  }
+  startTobinRace() { if (this.area && this.area.startRace) this.area.startRace(); }
+  openShop() { return openShop(this); }
+
+  async giveShard(id) {
+    const st = this.state;
+    if (st.shards.includes(id)) return;
+    st.shards.push(id);
+    const n = st.shards.length;
+    if (n % 4 === 0) {
+      st.maxEmbers++; st.hp = st.maxEmbers * 4;
+      await this.itemCard({ icon: 'shard', title: 'A new Ember!', text: `Four Ember Shards fuse into a whole new ember. You now have ${st.maxEmbers} embers.`, stinger: 'shard' });
+    } else {
+      await this.itemCard({ icon: 'shard', title: 'Ember Shard', text: `A sliver of a living ember. ${4 - (n % 4)} more and they will forge a new ember. (${n} found)`, stinger: 'shard' });
+    }
+    this.saveGame('auto');
+  }
+
+  // Chest / reward contents: {bits}|{key:dungeon}|{item}|{chart:dungeon}|{seal:dungeon}|{shard}|{starmote}|{oil}|{tonic}
+  async giveContents(c, src) {
+    const st = this.state, d = this.area && this.area.dungeon;
+    if (c.bits) { st.bits += c.bits; this.audio.sfx('coin'); this.hud.toast(`${c.bits} brass bits`); }
+    if (c.key) { const k = c.key === true ? d : c.key; st.keys[k] = (st.keys[k] || 0) + 1; await this.itemCard({ icon: 'key', title: 'Rust Key', text: ITEMS.key.desc, stinger: 'key' }); }
+    if (c.chart) { st.charts[c.chart === true ? d : c.chart] = true; await this.itemCard({ icon: 'chart', title: 'Survey Chart', text: ITEMS.chart.desc + ' Open the Map from the pause menu.', stinger: 'item' }); }
+    if (c.seal) { st.seals[c.seal === true ? d : c.seal] = true; await this.itemCard({ icon: 'seal', title: 'Warden Seal', text: ITEMS.seal.desc, stinger: 'item' }); }
+    if (c.item) {
+      st.items[c.item] = true;
+      if (c.item === 'focus' || c.item === 'bloom') st.equipped = c.item;
+      const it = ITEMS[c.item];
+      await this.itemCard({ icon: it.icon, title: it.name, text: it.desc + (c.howto ? ' ' + c.howto : '') });
+    }
+    if (c.shard) await this.giveShard(c.shard);
+    if (c.oil) { st.oil = st.oilMax; this.audio.sfx('oil'); }
+    if (c.heal) { st.hp = st.maxEmbers * 4; this.audio.sfx('heart'); }
+    this.emit('reward', c);
+  }
+
+  // Starmote Chime: tells you if a Starmote remains in this area
+  radarText() {
+    const st = this.state; if (!st.items.radar || !this.area || this.titleMode) return '';
+    const id = this.area.dungeon || this.area.id;
+    const left = STARMOTES.filter((s) => s.area === id && !st.starmotes.includes(s.id)).length;
+    return left ? `\u266a Starmote nearby (${left})` : '';
   }
 
   // ------------------------------------------------------------------ interaction
@@ -479,7 +569,9 @@ export class Game {
       else if (this.cutsceneRunner && this.cutsceneRunner.camera) this.cutsceneRunner.camera(dt);
       this.camRig.update(dt, { x: rp.x, y: rp.y, z: rp.z, yaw: p.yaw, speed: p.speed, moving: p.moving && p.state === 'move', grounded: p.grounded }, dx, dy);
       this.renderer.followShadow(rp.x, rp.y, rp.z);
-      this.renderer.assignLights(this.area.emitters, rp.x, rp.z);
+      // in cutscenes and on the title, the pooled lights go to what the camera is looking at
+      const lc = (this.titleMode || this.cutscene) ? this.camRig.lookAt : rp;
+      this.renderer.assignLights(this.area.emitters, lc.x, lc.z);
       this.sky.position.copy(this.camera.position);
       // Hush: fog thickening, music muffling, Wick's nerves
       const hz = this.titleMode ? 0 : hushAmount(this);
@@ -496,6 +588,8 @@ export class Game {
     this.daynight.apply(dt);
     this.fx.update(dt);
     if (this.hud) this.hud.update(dt);
+    this.syncChrome();
+    if (this.dialogue) this.dialogue.update(dt);
     this.renderer.render();
     this.renderer.updateDynamic(this.loop.rawFrameMs, dt);
   }
