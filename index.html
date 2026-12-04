@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lamplighter">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#1a1430">
+<meta name="description" content="The Last Lamplighter — relight the Great Lamps and drive back the Hush.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+<title>The Last Lamplighter</title>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="gl" aria-label="Game view"></canvas>
+<div id="ui"></div>
+<div id="boot" class="screen boot">
+  <div class="boot-inner">
+    <div class="boot-flame"></div>
+    <div class="boot-title">The Last Lamplighter</div>
+    <div class="boot-bar"><div class="boot-fill" id="bootFill"></div></div>
+    <div class="boot-msg" id="bootMsg">Trimming the wick…</div>
+  </div>
+</div>
+<noscript><div class="screen boot"><div class="boot-inner">This game needs JavaScript and WebGL2.</div></div></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
