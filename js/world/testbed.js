@@ -45,6 +45,16 @@ export function buildTestbed(area) {
   solidBox(ctx, -12.5, -3, 0, 5, 2.5, 10, PAL.sand);
   world.addWater({ x: -20, z: 0, hx: 5, hz: 5, y: -0.2, deep: true });
   world.killY = -6;
+  if (!area.game.testbedNoEnemies) {
+    import('../entities/enemy.js').then(({ spawnEnemy }) => {
+      for (const d of [{ type: 'hushling', x: -3, z: -2 }, { type: 'beetle', x: 4, z: -3 }, { type: 'sentinel', x: 0, z: -9 }, { type: 'wisp', x: 6, z: 8 }, { type: 'thornrat', x: -4, z: 4 }, { type: 'mothling', x: 2, z: 10 }, { type: 'mothling', x: 2.5, z: 10 }, { type: 'mothling', x: 1.5, z: 10.5 }]) spawnEnemy(area.game, area, d);
+    });
+    import('../entities/items.js').then(({ Breakable, Glowmoss }) => {
+      area.addEntity(new Breakable(area.game, area, { kind: 'jar', x: 5, y: 0, z: 4 }));
+      area.addEntity(new Breakable(area.game, area, { kind: 'crate', x: 6, y: 0, z: 4 }));
+      area.addEntity(new Glowmoss(area.game, area, { x: -6, y: 0, z: 6 }));
+    });
+  }
   area.spawns = { start: { x: 0, y: 0, z: 6, yaw: Math.PI } };
   area.outdoor = true;
 }

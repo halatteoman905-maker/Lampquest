@@ -10,6 +10,9 @@ import { FX } from './world/fx.js';
 import { Area } from './world/area.js';
 import { Player } from './entities/player.js';
 import { buildTestbed } from './world/testbed.js';
+import { Combat } from './gameplay/combat.js';
+import { Lantern } from './gameplay/lantern.js';
+import { HUD } from './ui/hud.js';
 import { clamp } from './core/math.js';
 
 export function newState() {
@@ -58,6 +61,8 @@ export class Game {
     this.sky.frustumCulled = false; this.sky.renderOrder = -10;
     this.scene.add(this.sky);
     this.player = new Player(this);
+    this.combat = new Combat(this);
+    this.lantern = new Lantern(this);
     this.loop = new Loop({ tick: (dt) => this.tick(dt), render: (a, dt) => this.render(a, dt) });
     window.addEventListener('resize', () => this.onResize());
     if (window.visualViewport) window.visualViewport.addEventListener('resize', () => this.onResize());
@@ -67,6 +72,21 @@ export class Game {
     this.renderer.resize();
     this.fx.setViewportHeight(this.renderer.height * this.renderer.pixelRatio);
     this.emit('resize');
+  }
+
+  initUI(root) {
+    this.hud = new HUD(this, root);
+    this.ui = this.ui || { toast: (t) => this.hud.toast(t), blocking: false };
+  }
+
+  tapLock(x, y) { this.combat.tapLock(x, y); }
+
+  respawnAfterDeath() {
+    const st = this.state;
+    st.hp = st.maxEmbers * 4;
+    st.oil = Math.max(st.oil, st.oilMax * 0.5);
+    const area = this.area ? this.area.id : 'testbed';
+    this.loadArea(area, this.area && this.area.checkpoint ? this.area.checkpoint : 'start').then(() => { this.combat.respawning = false; });
   }
 
   canControl() {
@@ -123,6 +143,7 @@ export class Game {
     this.state.playtime += dt;
     if (this.hitStop > 0) { this.hitStop -= dt; input.endTick(); return; }
     this.player.tick(dt);
+    this.lantern.tick(dt);
     if (this.area) {
       this.area.update(dt);
       for (let i = this.area.entities.length - 1; i >= 0; i--) { const e = this.area.entities[i]; if (e.tick) e.tick(dt); if (e.remove) this.area.removeEntity(e); }
@@ -137,6 +158,7 @@ export class Game {
       if (this.input.pressed('recenter')) this.camRig.recenterReq = true;
       const p = this.player;
       p.render(alpha, dt);
+      this.lantern.render(dt);
       if (this.area) for (const e of this.area.entities) if (e.render) e.render(alpha, dt);
       const [dx, dy] = this.input.takeCamDelta();
       const rp = p.renderPos || p.pos;
@@ -146,6 +168,7 @@ export class Game {
       this.sky.position.copy(this.camera.position);
     }
     this.fx.update(dt);
+    if (this.hud) this.hud.update(dt);
     this.renderer.render();
     this.renderer.updateDynamic(this.loop.rawFrameMs, dt);
   }

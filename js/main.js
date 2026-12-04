@@ -29,6 +29,7 @@ async function boot() {
   progress(0.4, 'Gathering lamp oil…');
   const ui = document.getElementById('ui');
   game.touch = new TouchControls(game, ui);
+  game.initUI(ui);
   await game.loadArea(params.get('area') || 'testbed');
   progress(1, 'Ready');
   document.getElementById('boot').style.opacity = '0';

@@ -96,7 +96,8 @@ export class Player {
       case 'mantle': this.tickMantle(dt); break;
       case 'dodge': this.tickDodge(dt); break;
       case 'dead': this.vel.x *= 0.8; this.vel.z *= 0.8; this.physics(dt, 0, 0); break;
-      default: this.tickMove(dt, ctrl, input, mx, mz, mag); break;
+      case 'move': case 'aim': this.tickMove(dt, ctrl, input, mx, mz, mag); break;
+      default: if (!game.combat) this.setState('move'); break; // attack/charge/plunge/hurt: combat drives physics
     }
     if (game.combat) game.combat.tickPlayer(this, dt, ctrl);
     this.checkHazards(dt);
@@ -379,8 +380,8 @@ export class Player {
     if (this.game.combat) this.game.combat.posePlayer(this, r, dt);
     // hurt flash / invulnerability blink
     const flash = r.mat.userData.flash.value;
-    flash.w = this.hurtFlash > 0 ? this.hurtFlash : 0;
-    if (this.hurtFlash > 0) this.hurtFlash -= dt * 4;
+    if (this.hurtFlash > 0) { flash.set(1, 0.35, 0.25, Math.min(0.8, this.hurtFlash)); this.hurtFlash -= dt * 4; }
+    else if (!this.game.combat) flash.w = 0;
     root.visible = !(this.iframes > 0 && this.state !== 'dodge' && this.hurtT > 0 && Math.floor(this.t * 20) % 2 === 0);
     this.renderWick(dt);
     // blob shadow
