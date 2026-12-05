@@ -96,7 +96,7 @@ W  | Kettlebrook road (−145,0)    +--------------------------+  E
   weak points, solidifies lightprints it touches.
 - **Bloom Lens** (Conservatory): tap to send a pulse (12 oil, 9 m). Sunseed sprouts grow into
   **bridges, vines, bounce-pods or shield-flowers** for 12 s and flicker for the last 3 s.
-  A sprout in **sun-soil** that is lit by the Focus beam while blooming grows permanently.
+  A sprout in golden **sun-soil** grows only halfway from a Bloom; lit by the Focus beam while blooming it grows fully and permanently.
 
 ### Combat
 3-hit pole combo (last hit knocks back), hold Attack for a charged **hook sweep** (yanks small
@@ -153,7 +153,7 @@ Entrance thorn wall on the moor needs the Focus beam.
 | C5 Sprout Steps | (1,1) | Bloom bridge over a gap, vine wall | S, N→C7 |
 | C6 Pod Garden | (2,2) | Bounce-pod chain → **Rust Key 2**; hidden sprout to C12 | W, N(hidden)→C12 |
 | C12 Seedvault (hidden) | (2,1) | Optional: **Ember Shard** | S |
-| C7 Three-Floor Atrium | (1,0) | Climb 3 floors on vines; sun-soil sprout lit by skylight mirror becomes permanent. Starmote | S (floor 1), N (floor 3)→C8 |
+| C7 Three-Floor Atrium | (1,0) | Climb 3 floors on vines; the sun-soil vine to floor 3 needs Bloom + beam (then stays). Bridge sprout to a Starmote | S (floor 1), N (floor 3)→C8 |
 | C8 Prism House | (1,−1) | Red/blue panes tint the beam; sockets ▲red ■blue. Locked door E | S, E🔑→C9 |
 | C9 Sun-Soil Span | (2,−1) | Beam + Bloom on sun-soil → permanent bridge. **Warden Seal**. Lift ⇢ C1 | W, N→C10, S⇢C1 |
 | C10 Glasshouse Gauntlet | (2,−2) | Clear room (Sentinel + Archers + Thornrats) | S, N👑→C11 |

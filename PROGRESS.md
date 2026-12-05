@@ -39,8 +39,16 @@
   Brackenmoor's first Deep Hush recedes; dungeon camera profile and a cutaway shader that hides walls
   between camera and player.
 
+- **M6 Overgrown Conservatory**: twelve rooms C1-C12 with multi-storey height layers (hgrid letters,
+  per-room wall height); sunseed sprouts (`js/entities/garden.js`) that bloom into bridges, climbing vines,
+  bounce-pods and shield-flowers for 12 s, sun-soil seeds that need Bloom + beam to grow for good,
+  coloured panes and colour/shape sockets, a lift shortcut (C9 → C1), Lampless Sentinel duel for the
+  Bloom Lens, hidden Seedvault Ember Shard, atrium Starmote, Bramblehusk boss (`js/entities/bramblehusk.js`:
+  burrowing tell ring, pod flips, thorn smothering phase, reflectable thorn volleys), Verdant Lamp and the
+  northern Deep Hush receding. Dungeon camera now stays over the room and swings to face inward at walls.
+
 ## Next
-- M6 Overgrown Conservatory: Bloom Lens sprouts, coloured panes, Sentinel duel, Bramblehusk boss.
+- M7 Hollow Spire, the Dusk Moth, ending, credits, free roam; Grotto side area.
 
 ## Known issues
 - Headless SwiftShader renders at ~2-3 fps: use `game.step(n)` for deterministic simulation tests.

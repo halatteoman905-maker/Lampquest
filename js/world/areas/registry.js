@@ -9,6 +9,7 @@ export const AREAS = {
 // Dungeon rooms: each is its own area id (G1…G10), built from the dungeon's room table.
 const room = (path, id) => () => import(path).then((m) => (area, spawn) => m.build(area, id, spawn));
 for (let i = 1; i <= 10; i++) AREAS['G' + i] = room('./glassworks.js', 'G' + i);
+for (let i = 1; i <= 12; i++) AREAS['C' + i] = room('./conservatory.js', 'C' + i);
 
 
 // The backdrop used behind the title screen (first that exists).

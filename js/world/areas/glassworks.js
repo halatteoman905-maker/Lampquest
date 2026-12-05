@@ -3,31 +3,13 @@
 //   → G5 Hollow Kiln (Hush Wraith, Focus Lens) → G6 Mirror Atrium → G7 Rope Chasm (key)
 //   → G8 Slag Floor (clear room) → G9 Warden's Vault (Warden Seal) → G10 Bellows Furnace (boss, Kiln Lamp).
 //   G3 Cooling Room (block puzzle) holds the first Rust Key. Shortcuts: G5→G1 shutter, G8→G2 shutter.
-import { buildRoom, decorate, doorFlag } from '../dungeon.js';
+import { buildRoom, decorate, doorFlag, wick, near } from '../dungeon.js';
 import { Chest, Starmote, Brazier } from '../../entities/props.js';
 import { Cage, Rope, Drawbridge } from '../../entities/dungeonprops.js';
 import { HushWraith, ShadowPool, OldBellows, GreatLamp } from '../../entities/bosses.js';
 
 const ID = 'glassworks';
 
-// ---------------------------------------------------------------- small helpers
-// Wick speaks once (per save) after a short delay, when nothing else is going on.
-function wick(R, key, text, { delay = 0.9, t = 4.5, when } = {}) {
-  if (key && R.flag(key)) return;
-  let wait = delay;
-  R.area.updaters.push((dt) => {
-    if (wait === null) return;
-    const g = R.game;
-    if (g.cutscene || g.loading || (when && !when())) return;
-    wait -= dt; if (wait > 0) return;
-    wait = null; if (key) R.setFlag(key); g.hud.subtitle('Wick', text, t);
-  });
-}
-function near(R, ch, r, fn) {
-  const at = R.find(ch); if (!at) return;
-  const p = R.cell(...at);
-  R.area.addTrigger({ x: p.x, z: p.z, r, onEnter: fn });
-}
 const door = (a, b) => doorFlag(ID, a, b);
 
 // Overall progress, for Wick's hints when the room itself has nothing to say.

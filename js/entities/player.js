@@ -119,7 +119,8 @@ export class Player {
     let speedMul = this.moveScale ?? 1;
     if (busy) speedMul *= (this.state === 'attack' ? 0.15 : this.state === 'aim' ? 0.45 : this.state === 'charge' ? 0.35 : 0);
     if (this.state === 'aim') { target = Math.min(target, WALK * 0.8); }
-    const accel = this.grounded ? 42 : 14;
+    if (this.launchT > 0) { this.launchT -= dt; if (this.grounded) this.launchT = 0; }
+    const accel = this.grounded ? 42 : this.launchT > 0 ? 2 : 14; // bounce-pod launches keep their carry
     const wantX = mx * target * speedMul, wantZ = mz * target * speedMul;
     this.vel.x = approach(this.vel.x, wantX, accel * dt);
     this.vel.z = approach(this.vel.z, wantZ, accel * dt);
@@ -235,6 +236,14 @@ export class Player {
       const n = world.heightfield.normal(p.x, p.z);
       if (n[1] < 0.6) { this.vel.x += n[0] * 18 * dt; this.vel.z += n[2] * 18 * dt; }
     }
+  }
+
+  // Thrown into the air by something springy (bounce-pods); air control stays weak until landing.
+  launch(vx, vy, vz, carry = 0.9) {
+    if (this.state === 'climb') this.climb = null;
+    if (this.state !== 'move') this.setState('move');
+    this.vel.set(vx, vy, vz); this.grounded = false; this.coyote = 0; this.jumpHeld = false;
+    this.airT = 0; this.fallStartY = this.pos.y; this.launchT = carry;
   }
 
   land(fallH) {

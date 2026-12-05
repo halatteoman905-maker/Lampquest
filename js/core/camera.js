@@ -31,7 +31,8 @@ export class CameraRig {
   }
 
   // Per-area framing: dungeon rooms look down from above the wall tops.
-  setProfile(p) { this.basePitch = (p && p.pitch) ?? 0.38; this.minPitch = (p && p.minPitch) ?? -0.5; this.dist = (p && p.dist) ?? 7; }
+  // box {x0,z0,x1,z1}: the follow camera stays over this footprint (dungeon rooms have nothing outside).
+  setProfile(p) { this.basePitch = (p && p.pitch) ?? 0.38; this.minPitch = (p && p.minPitch) ?? -0.5; this.dist = (p && p.dist) ?? 7; this.box = (p && p.box) || null; }
 
   snapBehind(yaw) { this.yaw = yaw + Math.PI; this.pitch = this.basePitch; }
 
@@ -134,6 +135,18 @@ export class CameraRig {
     this.lookAt.set(lookX, lookY, lookZ);
     const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
     this.pos.set(lookX + Math.sin(this.yaw) * cp * dist, lookY + sp * dist, lookZ + Math.cos(this.yaw) * cp * dist);
+    if (this.box) { // pull in over the room rather than drifting out into the void; rise a little to keep the view
+      const b = this.box, ox = this.pos.x - lookX, oz = this.pos.z - lookZ; let k = 1;
+      if (this.pos.x > b.x1 && ox > 0) k = Math.min(k, (b.x1 - lookX) / ox);
+      if (this.pos.x < b.x0 && ox < 0) k = Math.min(k, (b.x0 - lookX) / ox);
+      if (this.pos.z > b.z1 && oz > 0) k = Math.min(k, (b.z1 - lookZ) / oz);
+      if (this.pos.z < b.z0 && oz < 0) k = Math.min(k, (b.z0 - lookZ) / oz);
+      if (k < 1) {
+        // swing round to look from the middle of the room (unless the player is steering the camera)
+        if (!this.lockTarget && this.lastInput > 0.6) this.yaw = dampAngle(this.yaw, Math.atan2((b.x0 + b.x1) / 2 - lookX, (b.z0 + b.z1) / 2 - lookZ), 3 * (1 - Math.max(0, k)), dt);
+        k = Math.max(0.3, k); this.pos.x = lookX + ox * k; this.pos.z = lookZ + oz * k; this.pos.y += (1 - k) * cp * dist * 0.5;
+      }
+    }
     this._collide(this.lookAt, dist, dt);
     this._apply(dt);
   }

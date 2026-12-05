@@ -34,4 +34,7 @@ export const TIPS = {
   lightprint: (n) => `Faint tiles over the pit are lightprints: hold ${n.lantern} to brighten and they turn solid for a few seconds.`,
   mirror: (n) => `Mirrors bounce the beam. Stand by one and press ${n.context} (or swing at it) to turn it an eighth.`,
   sconce: (n) => `Wall sconces are dungeon checkpoints. Flare one (${n.lantern}) to wake beside it if you fall.`,
+  sunsoil: (n) => `Golden sun-soil seeds only grow halfway on a Bloom. While one blooms, swap lenses and hold ${n.lens} to put the beam on its flower — then it grows for good.`,
+  pane: () => 'Coloured glass tints the beam. A socket with a coloured shape only wakes to light of its own colour.',
+  pod: () => 'A bloomed bounce-pod springs you upward. Lean on the stick to steer in the air.',
 };
