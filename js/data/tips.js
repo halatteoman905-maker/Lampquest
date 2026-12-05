@@ -30,4 +30,8 @@ export const TIPS = {
   race: (n) => `Run to each little lamp and tap ${n.lantern} beside it to Flare it alight. The timer is at the top of the screen.`,
   map: (n) => `Lit lamp posts let you rest and travel. Open the pause menu (${n.pause}) to see the map.`,
   talk: (n) => `Walk up to someone and press ${n.context} to talk.`,
+  push: () => 'Walk into a heavy block and keep pushing to slide it one tile. Stuck? Pull the red lever to reset the blocks.',
+  lightprint: (n) => `Faint tiles over the pit are lightprints: hold ${n.lantern} to brighten and they turn solid for a few seconds.`,
+  mirror: (n) => `Mirrors bounce the beam. Stand by one and press ${n.context} (or swing at it) to turn it an eighth.`,
+  sconce: (n) => `Wall sconces are dungeon checkpoints. Flare one (${n.lantern}) to wake beside it if you fall.`,
 };

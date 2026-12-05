@@ -67,3 +67,10 @@ export const AREA_NAMES = {
   testbed: 'Proving Grounds', lookout: 'Ember Steps', village: 'Kettlebrook', moor: 'Brackenmoor', grotto: 'Candle Hollow',
   glassworks: 'Old Glassworks', conservatory: 'Overgrown Conservatory', spire: 'Hollow Spire', house: 'Kettlebrook',
 };
+// Display name for any area id, dungeon rooms included (G1… / C1… / S1…).
+export function areaName(id) {
+  if (!id) return '';
+  if (AREA_NAMES[id]) return AREA_NAMES[id];
+  const k = { G: 'glassworks', C: 'conservatory', S: 'spire' }[/^([GCS])\d+$/.test(id) ? id[0] : ''];
+  return k ? AREA_NAMES[k] : '';
+}

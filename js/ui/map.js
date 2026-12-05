@@ -2,6 +2,7 @@
 //  world:   { kind:'world', bounds:[x0,z0,x1,z1], shapes:[{poly|line, pts, fill|stroke, w}], marks:[{x,z,kind,label,show?}] }
 //  dungeon: { kind:'dungeon', rooms:[{id,gx,gy,name,chest?}], links:[[a,b,type]] }  (gx/gy grid, +gy south)
 import { AREA_NAMES } from '../data/items.js';
+import { doorFlag } from '../world/dungeon.js';
 
 const INK = '#4a3218', FADE = 'rgba(74,50,24,.35)', AMBER = '#e08a1a';
 
@@ -73,7 +74,7 @@ function drawWorld(game, ctx, W, H, m) {
 }
 
 function drawDungeon(game, ctx, W, H, m) {
-  const st = game.state, id = game.area.id;
+  const st = game.state, id = game.area.dungeon || game.area.id;
   const visited = new Set(st.rooms[id] || []);
   const chart = !!st.charts[id];
   const rooms = m.rooms;
@@ -92,7 +93,7 @@ function drawDungeon(game, ctx, W, H, m) {
     ctx.strokeStyle = type === 'locked' ? '#8a3a1a' : type === 'boss' ? '#6a2a8a' : type === 'shortcut' ? '#4a7a4a' : INK;
     ctx.lineWidth = type === 'shortcut' ? 3 : 6; ctx.setLineDash(type === 'shortcut' ? [6, 5] : []);
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
-    if (type === 'locked' || type === 'boss') { const unlocked = st.flags[`${id}_door_${a}_${b}`] || st.flags[`${id}_door_${b}_${a}`]; ctx.fillStyle = unlocked ? '#d8c8a0' : (type === 'boss' ? '#6a2a8a' : '#8a3a1a'); ctx.beginPath(); ctx.arc((x1 + x2) / 2, (y1 + y2) / 2, 7, 0, Math.PI * 2); ctx.fill(); }
+    if (type === 'locked' || type === 'boss') { const unlocked = type === 'boss' ? st.flags[id + '_sealUsed'] : st.flags[doorFlag(id, a, b)]; ctx.fillStyle = unlocked ? '#d8c8a0' : (type === 'boss' ? '#6a2a8a' : '#8a3a1a'); ctx.beginPath(); ctx.arc((x1 + x2) / 2, (y1 + y2) / 2, 7, 0, Math.PI * 2); ctx.fill(); }
   }
   const cur = game.area.currentRoom ? game.area.currentRoom() : null;
   ctx.textAlign = 'center';

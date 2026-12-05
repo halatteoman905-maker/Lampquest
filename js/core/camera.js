@@ -27,9 +27,13 @@ export class CameraRig {
     this.minPitch = -0.5; this.maxPitch = 1.15;
     this.autoRecenter = true;
     this.distScale = 1;
+    this.basePitch = 0.38;
   }
 
-  snapBehind(yaw) { this.yaw = yaw + Math.PI; this.pitch = 0.38; }
+  // Per-area framing: dungeon rooms look down from above the wall tops.
+  setProfile(p) { this.basePitch = (p && p.pitch) ?? 0.38; this.minPitch = (p && p.minPitch) ?? -0.5; this.dist = (p && p.dist) ?? 7; }
+
+  snapBehind(yaw) { this.yaw = yaw + Math.PI; this.pitch = this.basePitch; }
 
   shake(amount) { if (this.reducedMotion) amount *= 0.25; this.shakeAmt = Math.max(this.shakeAmt, amount); }
 
@@ -80,7 +84,6 @@ export class CameraRig {
 
     if (this.mode === 'fixed' && this.fixed) {
       const f = this.fixed;
-      const look = f.look === 'player' ? _v.set(player.x, player.y + 1, player.z) : _v.set(...f.look);
       if (f.follow) { // offset from player, look at blend of player and a point
         const tp = new THREE.Vector3(player.x + f.follow[0], player.y + f.follow[1], player.z + f.follow[2]);
         if (f.center) { tp.x = lerp(tp.x, f.center[0] + f.follow[0], f.centerW || 0.4); tp.z = lerp(tp.z, f.center[2] + f.follow[2], f.centerW || 0.4); }
@@ -106,14 +109,14 @@ export class CameraRig {
     if (this.recenterReq) {
       const target = player.yaw + Math.PI;
       this.yaw = dampAngle(this.yaw, target, 10, dt);
-      this.pitch = damp(this.pitch, 0.38, 8, dt);
+      this.pitch = damp(this.pitch, this.basePitch, 8, dt);
       if (Math.abs(angleDiff(this.yaw, target)) < 0.02) this.recenterReq = false;
     }
     if (this.lockTarget) {
       const t = this.lockTarget;
       const want = Math.atan2(player.x - t.x, player.z - t.z);
       this.yaw = dampAngle(this.yaw, want, 5, dt);
-      this.pitch = damp(this.pitch, 0.42, 3, dt);
+      this.pitch = damp(this.pitch, Math.max(0.42, this.basePitch), 3, dt);
     } else if (this.autoRecenter && player.moving && this.lastInput > 1.5 && !this.recenterReq) {
       // gentle recentre: only when moving away from the camera, not toward it
       const behind = player.yaw + Math.PI;
@@ -125,7 +128,7 @@ export class CameraRig {
     if (this.lockTarget) {
       const t = this.lockTarget;
       const sep = Math.hypot(t.x - player.x, t.z - player.z);
-      dist = clamp(6 + sep * 0.45, 6, 11);
+      dist = clamp(Math.max(6, this.dist - 1) + sep * 0.45, 6, 12);
       lookX = lerp(pv.x, t.x, 0.4); lookZ = lerp(pv.z, t.z, 0.4); lookY = lerp(pv.y, t.y + 0.8, 0.3);
     }
     this.lookAt.set(lookX, lookY, lookZ);

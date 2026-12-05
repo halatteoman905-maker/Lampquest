@@ -176,8 +176,8 @@ export class Starmote {
     this.pos = new THREE.Vector3(def.x, def.y ?? groundY(game, def.x, def.z) + 1.0, def.z);
     if (game.state.starmotes.includes(def.id)) { this.remove = true; this.gone = true; return; }
     const sb = new MeshBuilder(80);
-    sb.add(new THREE.OctahedronGeometry(0.22, 0).toNonIndexed(), 0, 0, 0, 1, 1.3, 1, 0xfff4c0);
-    sb.add(new THREE.OctahedronGeometry(0.14, 0).toNonIndexed(), 0, 0, 0, 1.6, 0.5, 1.6, 0xc8d8ff, { yaw: 0.6 });
+    sb.add(new THREE.OctahedronGeometry(0.22, 0), 0, 0, 0, 1, 1.3, 1, 0xfff4c0);
+    sb.add(new THREE.OctahedronGeometry(0.14, 0), 0, 0, 0, 1.6, 0.5, 1.6, 0xc8d8ff, { yaw: 0.6 });
     this.mesh = sb.mesh(M.glow); this.mesh.matrixAutoUpdate = true;
     this.halo = halo(0xd8e0ff, 1.6, 0.8);
     this.obj = new THREE.Group(); this.obj.add(this.mesh, this.halo); this.obj.position.copy(this.pos);
@@ -235,7 +235,7 @@ export class EmberShard {
     if (game.state.shards.includes(def.id)) { this.remove = true; this.gone = true; return; }
     this.hidden = !!def.hidden;
     const sb = new MeshBuilder(81);
-    sb.add(new THREE.OctahedronGeometry(0.3, 0).toNonIndexed(), 0, 0, 0, 0.7, 1.4, 0.7, 0xff7a30);
+    sb.add(new THREE.OctahedronGeometry(0.3, 0), 0, 0, 0, 0.7, 1.4, 0.7, 0xff7a30);
     this.mesh = sb.mesh(M.glow); this.mesh.matrixAutoUpdate = true;
     this.halo = halo(0xff8a40, 2, 0.8);
     this.obj = new THREE.Group(); this.obj.add(this.mesh, this.halo); this.obj.position.copy(this.pos);
@@ -278,7 +278,7 @@ export class Chest {
     if (this.opened) this.lidPivot.rotation.x = -1.9;
     this.hidden = def.hiddenUntil ? !def.hiddenUntil(game) : false;
     this.obj.visible = !this.hidden; this.collider.enabled = !this.hidden;
-    area.addInteract({ pos: this.pos, radius: 1.7, label: 'Open', enabled: () => !this.opened && !this.hidden, action: () => this.open() });
+    area.addInteract({ pos: this.pos, radius: def.reach || 1.7, label: 'Open', enabled: () => !this.opened && !this.hidden && (!def.lockedUntil || def.lockedUntil(game)), action: () => this.open() });
     this.openT = this.opened ? 1 : 0;
   }
   reveal() { if (!this.hidden) return; this.hidden = false; this.obj.visible = true; this.collider.enabled = true; this.game.fx.burst(this.pos.x, this.pos.y + 0.5, this.pos.z, 0xffe0a0, 24, 3); this.game.audio.music.stinger('secret'); }

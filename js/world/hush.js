@@ -74,16 +74,17 @@ export class HushZone {
   scale() { return ((!this.deep && !this.def.fixed && this.game.daynight.isNight() && this.area.outdoor) ? 1.2 : 1) * (this.grow ?? 1); }
   setVisible(v) { this.mesh.visible = v; this.active = v; }
   clear(instant = false) {
-    if (!this.deep) { this.active = false; this.mesh.visible = false; return; }
     if (this.collider) this.collider.enabled = false;
     if (instant) { this.fade = 0; this.mesh.visible = false; this.active = false; return; }
     this.receding = true;
+    if (!this.deep) this.active = false;
   }
   tick(dt) {
     this.t += dt;
     const g = this.game, p = g.player;
     if (this.def.night) this.setVisible(g.daynight.isNight() && !(this.def.clearedBy && g.state.flags[this.def.clearedBy]));
-    if (this.def.clearedBy && !this.deep && g.state.flags[this.def.clearedBy] && this.active) this.clear();
+    this.age = (this.age || 0) + dt;
+    if (this.def.clearedBy && !this.deep && g.state.flags[this.def.clearedBy] && this.active) this.clear(this.age < 0.5);
     if (this.receding) {
       this.fade = Math.max(0, this.fade - dt / 4);
       this.mesh.scale.y = 0.4 + this.fade * 0.6;

@@ -37,6 +37,9 @@ export class AudioEngine {
     // lantern hum
     this.hum = c.createGain(); this.hum.gain.value = 0; this.hum.connect(this.sfxBus);
     for (const f of [110, 165, 220.5]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f; const g = c.createGain(); g.gain.value = f === 110 ? 0.5 : 0.25; o.connect(g); g.connect(this.hum); o.start(); }
+    // Focus beam: a bright, slightly beating chord that swells while the beam is out
+    this.beamGain = c.createGain(); this.beamGain.gain.value = 0; this.beamGain.connect(this.sfxBus);
+    for (const [f, v] of [[660, 0.4], [663, 0.4], [990, 0.2], [1320, 0.08]]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f; const g = c.createGain(); g.gain.value = v; o.connect(g); g.connect(this.beamGain); o.start(); }
     // wind/ambience bed (filtered noise)
     this.amb = c.createGain(); this.amb.gain.value = 0; const n = c.createBufferSource(); n.buffer = this.noiseBuf; n.loop = true;
     this.ambFilter = c.createBiquadFilter(); this.ambFilter.type = 'bandpass'; this.ambFilter.frequency.value = 500; this.ambFilter.Q.value = 0.6;
@@ -105,6 +108,7 @@ export class AudioEngine {
     const f = 18000 * Math.pow(220 / 18000, Math.min(1, amount * 1.1));
     this.musicFilter.frequency.setTargetAtTime(f, this.ctx.currentTime, 0.25);
   }
+  setBeam(level) { if (this.ctx) this.beamGain.gain.setTargetAtTime(level * 0.035, this.ctx.currentTime, 0.06); }
   setHum(level) { if (this.ctx) this.hum.gain.setTargetAtTime(level * 0.05, this.ctx.currentTime, 0.1); }
   setAmbience(level, freq = 500) { if (!this.ctx) return; this.amb.gain.setTargetAtTime(level * 0.12, this.ctx.currentTime, 0.5); this.ambFilter.frequency.setTargetAtTime(freq, this.ctx.currentTime, 0.5); }
 

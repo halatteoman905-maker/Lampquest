@@ -20,10 +20,11 @@ import { Player } from './entities/player.js';
 import { Cat } from './entities/props.js';
 import { Combat } from './gameplay/combat.js';
 import { Lantern } from './gameplay/lantern.js';
+import { Lens } from './gameplay/lens.js';
 import { HUD } from './ui/hud.js';
 import { Menus, rotateCard, lostCard } from './ui/menus.js';
 import { themeFor } from './data/music.js';
-import { AREA_NAMES, FLASK_LEVELS, COATS, ITEMS, STARMOTES } from './data/items.js';
+import { AREA_NAMES, FLASK_LEVELS, COATS, ITEMS, STARMOTES, areaName } from './data/items.js';
 import { POSTS } from './data/world.js';
 import { TIPS, names as controlNames } from './data/tips.js';
 import { talk } from './data/npcs.js';
@@ -108,6 +109,7 @@ export class Game {
     this.player = new Player(this);
     this.combat = new Combat(this);
     this.lantern = new Lantern(this);
+    this.lens = new Lens(this);
     this.loop = new Loop({ tick: (dt) => this.tick(dt), render: (a, dt) => this.render(a, dt) });
     window.addEventListener('resize', () => this.onResize());
     if (window.visualViewport) window.visualViewport.addEventListener('resize', () => this.onResize());
@@ -256,7 +258,7 @@ export class Game {
 
   makeMeta(st = this.state) {
     return {
-      areaName: AREA_NAMES[st.area] || AREA_NAMES[st.dungeon] || '', playtime: st.playtime, embers: st.maxEmbers,
+      areaName: areaName(st.area), playtime: st.playtime, embers: st.maxEmbers,
       starmotes: st.starmotes.length, complete: this.completion(st), cleared: !!st.flags.ending,
     };
   }
@@ -321,6 +323,7 @@ export class Game {
     this.world.clear();
     this.fx.clear();
     this.boss = null; this.timer = null; this.race = null; this.musicOverride = null;
+    if (this.lens && this.lens.active) this.lens.stop();
     this.combat.setLock && this.combat.setLock(null);
     const build = await AREAS[id]();
     const area = new Area(this, id, {});
@@ -343,6 +346,7 @@ export class Game {
     this.player.place(sp.x, sp.y, sp.z, sp.yaw || 0);
     this.player.rig.root.visible = true;
     this.camRig.mode = 'follow';
+    this.camRig.setProfile(area.camProfile || null);
     this.camRig.setFixed(area.fixedCam || null);
     this.camRig.snapBehind(this.player.yaw);
     this.camRig.pivot.set(sp.x, sp.y + 1.25, sp.z);
@@ -540,6 +544,7 @@ export class Game {
     if (!this.titleMode) {
       this.player.tick(dt);
       this.lantern.tick(dt);
+      this.lens.tick(dt);
       if (input.pressed('hint') && this.canControl()) this.askWick();
       this.updateInteract();
       this.updateTriggers();
@@ -561,7 +566,9 @@ export class Game {
     if (!this.loading && this.area) {
       if (this.input.pressed('recenter')) this.camRig.recenterReq = true;
       const p = this.player;
-      if (!this.titleMode) { p.render(alpha, dt); this.lantern.render(dt); }
+      if (!this.titleMode) { p.render(alpha, dt); this.lantern.render(dt); this.lens.render(dt); }
+      shared.cutOn.value = (this.area && this.area.dungeon && !this.titleMode && !this.cutscene && this.camRig.mode !== 'aim') ? 1 : 0;
+      shared.cutP.value.copy(p.rig.root.position);
       for (const e of this.area.entities) if (e.render) e.render(alpha, dt);
       const [dx, dy] = this.input.takeCamDelta();
       const rp = p.renderPos || p.pos;

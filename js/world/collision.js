@@ -44,7 +44,7 @@ export class CollisionWorld {
   addBox(o) { const c = this._prep({ type: 'box', ...o }); if (o.dynamic) this.dynamics.push(c); else { this.statics.push(c); this._insert(c); } return c; }
   addCyl(o) { const c = this._prep({ type: 'cyl', ...o }); if (o.dynamic) this.dynamics.push(c); else { this.statics.push(c); this._insert(c); } return c; }
   removeDynamic(c) { const i = this.dynamics.indexOf(c); if (i >= 0) this.dynamics.splice(i, 1); }
-  moveBox(c, x, z, yaw = c.yaw) { c.x = x; c.z = z; c.yaw = yaw; c.c = Math.cos(yaw); c.s = Math.sin(yaw); }
+  moveBox(c, x, z, yaw = c.yaw || 0) { c.x = x; c.z = z; c.yaw = yaw; c.c = Math.cos(yaw); c.s = Math.sin(yaw); }
   addClimb(o) { const c = { ...o, c: Math.cos(o.yaw || 0), s: Math.sin(o.yaw || 0), enabled: o.enabled ?? true }; this.climbs.push(c); return c; }
   addWater(o) { const w = { ...o, c: Math.cos(o.yaw || 0), s: Math.sin(o.yaw || 0) }; this.waters.push(w); return w; }
 

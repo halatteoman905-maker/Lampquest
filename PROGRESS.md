@@ -29,9 +29,18 @@
   basalt mesa, grotto mouth behind burnable thorns, Deep Hush passes with recede cutscenes, night
   spawns); instanced foliage; parchment maps for every outdoor area; quest log objectives and Wick hints.
 
+- **M5 Old Glassworks**: ASCII room DSL (`js/world/dungeon.js`) building merged lit/glow geometry,
+  inward-only walls, door types (open / rust key / Warden Seal / shutter / logic / lockdown), room
+  flags, clear rooms, puzzle resets, Survey Chart dungeon map; dungeon props (push blocks, pressure
+  plates, cages, levers, sun sockets incl. silver "bounced-only" sockets, turnable mirrors, lightprint
+  bridges, burnable ropes and drawbridge, braziers, shadow pools); Focus Lens beam (`js/gameplay/lens.js`,
+  five-segment reflect trace, gentle socket magnetism); ten rooms G1-G10 with Hush Wraith mini-boss,
+  Old Bellows boss (overheat it with a reflected beam from behind), Kiln Heart ember, Great Lamp relit,
+  Brackenmoor's first Deep Hush recedes; dungeon camera profile and a cutaway shader that hides walls
+  between camera and player.
+
 ## Next
-- M5 Old Glassworks dungeon: room DSL, Focus Lens beam puzzles, rust keys, Warden Seal, Survey Chart,
-  Hush Wraith mini-boss, Old Bellows boss, Kiln Lamp ending.
+- M6 Overgrown Conservatory: Bloom Lens sprouts, coloured panes, Sentinel duel, Bramblehusk boss.
 
 ## Known issues
 - Headless SwiftShader renders at ~2-3 fps: use `game.step(n)` for deterministic simulation tests.

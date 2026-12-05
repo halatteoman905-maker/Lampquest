@@ -1,7 +1,7 @@
 // Menu framework (screen stack + spatial focus navigation for gamepad/keyboard, direct touch),
 // plus the title screen, save slots, settings, pause menu, modals and system overlays.
 import { ICONS } from './icons.js';
-import { ITEMS, COATS, STARMOTES, SHARDS, AREA_NAMES, FLASK_LEVELS } from '../data/items.js';
+import { ITEMS, COATS, STARMOTES, SHARDS, AREA_NAMES, FLASK_LEVELS, areaName } from '../data/items.js';
 import { DEFAULTS, applySettings } from '../core/settings.js';
 import { encodeSave, decodeSave, SLOT_COUNT } from '../core/save.js';
 import { formatTime } from '../core/math.js';
@@ -441,7 +441,7 @@ class PauseScreen {
   tab_system(b) {
     const g = this.game, st = g.state;
     const can = g.canSave();
-    b.appendChild(h(`<p>Playing <b>Lantern ${['I', 'II', 'III'][g.slot] || '?'}</b> · ${formatTime(st.playtime)} · ${esc(AREA_NAMES[g.area && g.area.id] || '')}</p>`));
+    b.appendChild(h(`<p>Playing <b>Lantern ${['I', 'II', 'III'][g.slot] || '?'}</b> · ${formatTime(st.playtime)} · ${esc(areaName(g.area && g.area.id))}</p>`));
     if (!can) b.appendChild(h('<p><i>You cannot save during a battle or a cutscene.</i></p>'));
     const row = h('<div class="row" style="flex-direction:column;align-items:flex-start;gap:10px"></div>');
     const add = (label, cls, fn, dis) => { const bt = h(`<button class="btn f ${cls}" ${dis ? 'disabled' : ''}>${label}</button>`); bt.addEventListener('click', fn); row.appendChild(bt); };

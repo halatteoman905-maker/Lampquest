@@ -10,6 +10,9 @@ export const shared = {
   lightRadius: { value: 4 },
   hushColor: { value: new THREE.Color(0x2a1f4a) },
   fogColor: { value: new THREE.Color(0x101020) },
+  // dungeon cutaway: geometry above head height and nearer the camera than the player is not drawn
+  cutOn: { value: 0 },
+  cutP: { value: new THREE.Vector3() },
 };
 
 function gradientTexture() {
@@ -28,8 +31,23 @@ function addRim(mat) {
     shader.uniforms.rimStrength = shared.rimStrength;
     shader.uniforms.flash = mat.userData.flash;
     shader.uniforms.tint = mat.userData.tint;
+    shader.uniforms.cutOn = shared.cutOn;
+    shader.uniforms.cutP = shared.cutP;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCutW;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        #ifdef USE_INSTANCING
+          vCutW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
+        #else
+          vCutW = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        #endif`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 rimColor; uniform float rimStrength; uniform vec4 flash; uniform vec4 tint;')
+      .replace('#include <common>', '#include <common>\nuniform vec3 rimColor; uniform float rimStrength; uniform vec4 flash; uniform vec4 tint; uniform float cutOn; uniform vec3 cutP; varying vec3 vCutW;')
+      .replace('void main() {', `void main() {
+        if (cutOn > 0.5 && vCutW.y > cutP.y + 2.3) {
+          vec2 dc = vCutW.xz - cameraPosition.xz, pc = cutP.xz - cameraPosition.xz;
+          if (dot(dc, dc) < dot(pc, pc) - 2.0) discard;
+        }`)
       .replace('#include <opaque_fragment>', `
         {
           vec3 vd = normalize(vViewPosition);
